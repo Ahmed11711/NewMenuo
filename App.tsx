@@ -17,6 +17,7 @@ const App = () => {
         <Route path="/" element={<MainWebsitePage />} />
         <Route path="settings" element={<Settings />} />
         <Route path="/test" element={<h1>Hello World</h1>} />
+        <Route path="/test2" element={<h1>Hello World</h1>} />
 
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
