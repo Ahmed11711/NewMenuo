@@ -30,29 +30,44 @@ export default function MainWebsitePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCat, setSelectedCat] = useState<number | null>(null);
 
+  const defaultHeroImage =
+    "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&q=80&w=1600";
+  const defaultSiteName = "ركن العصائر والأراجيل";
+
   // جلب الإعدادات
   useEffect(() => {
     axios
       .get(`${API}/settings`)
       .then((res) => {
         const data = Array.isArray(res.data) ? res.data[0] : res.data;
+
         setSettings({
-          site_name: data?.site_name || "مقهى رعاة لتقديم المشروبات",
+          site_name: data?.site_name || defaultSiteName,
           logo: data?.logo || "",
           primary_color: data?.primary_color || "#0ea5e9",
           accent_color: data?.accent_color || "#f97316",
           social_links: data?.social_links || {},
+
+          hero_title: data?.hero_title || defaultSiteName,
+          hero_description:
+            data?.hero_description ||
+            "استمتع بأفضل المشروبات الطازجة، الكوكتيلات المميزة، والأراجيل الفاخرة",
+          hero_image: data?.hero_image || defaultHeroImage,
         });
       })
       .catch((err) => {
         console.error(err);
-        // لو حصل خطأ، استخدم القيم الافتراضية
         setSettings({
-          site_name: "ركن العصائر والأراجيل",
+          site_name: defaultSiteName,
           logo: "",
           primary_color: "#0ea5e9",
           accent_color: "#f97316",
           social_links: {},
+
+          hero_title: defaultSiteName,
+          hero_description:
+            "استمتع بأفضل المشروبات الطازجة، الكوكتيلات المميزة، والأراجيل الفاخرة",
+          hero_image: defaultHeroImage,
         });
       });
   }, []);
@@ -107,7 +122,6 @@ export default function MainWebsitePage() {
     }
   };
 
-  // لو settings لسه محملش، استخدم loader
   if (!settings) return <div>Loading...</div>;
 
   return (
@@ -121,11 +135,10 @@ export default function MainWebsitePage() {
           <div className="flex items-center gap-3">
             {settings.logo ? (
               <img src={settings.logo} alt="Logo" className="w-12 h-12" />
-            ) : (
-              <span className="text-white font-bold text-xl">
-                {settings.site_name || "ركن العصائر والأراج "}
-              </span>
-            )}
+            ) : null}
+            <span className="text-white font-bold text-xl">
+              {settings.site_name || defaultSiteName}
+            </span>
           </div>
         </div>
       </header>
@@ -133,7 +146,7 @@ export default function MainWebsitePage() {
       {/* Hero Section */}
       <section className="relative h-[75vh] min-h-[500px] w-full overflow-hidden isolate">
         <img
-          src="https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&q=80&w=1600"
+          src={settings.hero_image || defaultHeroImage}
           alt="Hero"
           className="absolute inset-0 w-full h-full object-cover scale-105"
         />
@@ -150,13 +163,16 @@ export default function MainWebsitePage() {
               local_bar
             </span>
           )}
+
           <h1 className="text-white text-4xl md:text-6xl font-black mb-6 drop-shadow-2xl">
-            {settings.site_name || "ركن العصائر والأراجيل"}
+            {settings.hero_title || defaultSiteName}
           </h1>
+
           <p className="text-white/85 text-lg md:text-xl max-w-2xl mb-10">
-            استمتع بأفضل المشروبات الطازجة، الكوكتيلات المميزة، والأراجيل
-            الفاخرة
+            {settings.hero_description ||
+              "استمتع بأفضل المشروبات الطازجة، الكوكتيلات المميزة، والأراجيل الفاخرة"}
           </p>
+
           <button
             className="h-14 px-10 font-bold rounded-2xl shadow-xl transition"
             style={{ backgroundColor: settings.accent_color, color: "#fff" }}
@@ -187,6 +203,7 @@ export default function MainWebsitePage() {
           </div>
 
           {/* Products */}
+          {/* Products */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {products.map((p) => (
               <div
@@ -201,6 +218,7 @@ export default function MainWebsitePage() {
                   />
                 </div>
                 <div className="p-4 flex flex-col flex-grow">
+                  {/* الاسم والسعر */}
                   <div className="flex justify-between items-start mb-1">
                     <h3 className="text-md font-semibold group-hover:text-primary transition-colors">
                       {p.name}
@@ -209,9 +227,16 @@ export default function MainWebsitePage() {
                       {p.price} ريال
                     </span>
                   </div>
-                  <p className="text-xs text-accent dark:text-gray-400 line-clamp-2">
+
+                  {/* الوصف */}
+                  <p className="text-xs text-accent dark:text-gray-400 line-clamp-2 mb-2">
                     {p.description}
                   </p>
+
+                  {/* السعرات الحرارية */}
+                  <span className="text-sm font-medium text-secondary">
+                    {p.calories} kcal
+                  </span>
                 </div>
               </div>
             ))}

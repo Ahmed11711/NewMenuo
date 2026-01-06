@@ -15,8 +15,12 @@ export default function Settings() {
   const [primaryColor, setPrimaryColor] = useState("#4f46e5");
   const [accentColor, setAccentColor] = useState("#22c55e");
   const [logo, setLogo] = useState(null);
-  const [preview, setPreview] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [logoPreview, setLogoPreview] = useState(null);
+
+  const [heroTitle, setHeroTitle] = useState("");
+  const [heroDescription, setHeroDescription] = useState("");
+  const [heroImage, setHeroImage] = useState(null);
+  const [heroPreview, setHeroPreview] = useState(null);
 
   const [socialLinks, setSocialLinks] = useState({
     facebook: "",
@@ -26,43 +30,35 @@ export default function Settings() {
     whatsapp: "",
   });
 
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
 
-  // ✅ جلب آخر إعداد عند فتح الصفحة
+  // جلب آخر إعداد عند فتح الصفحة
   useEffect(() => {
     axios
       .get(`${API}/settings`)
       .then((res) => {
-        const data = res.data;
-        if (data.length > 0) {
-          const latest = data[data.length - 1]; // آخر صف
-          setSiteName(latest.site_name || "");
-          setPrimaryColor(latest.primary_color || "#4f46e5");
-          setAccentColor(latest.accent_color || "#22c55e");
-          setPreview(latest.logo || null);
-          setSocialLinks(
-            latest.social_links || {
-              facebook: "",
-              youtube: "",
-              tiktok: "",
-              instagram: "",
-              whatsapp: "",
-            }
-          );
-        } else {
-          // لو مفيش بيانات
-          setSiteName("");
-          setPrimaryColor("#4f46e5");
-          setAccentColor("#22c55e");
-          setPreview(null);
-          setSocialLinks({
+        const latest = res.data; // دلوقتي res.data هو آخر صف مباشر
+
+        setSiteName(latest?.site_name || "");
+        setPrimaryColor(latest?.primary_color || "#4f46e5");
+        setAccentColor(latest?.accent_color || "#22c55e");
+
+        setLogoPreview(latest?.logo || null);
+
+        setHeroTitle(latest?.hero_title || "");
+        setHeroDescription(latest?.hero_description || "");
+        setHeroPreview(latest?.hero_image || null);
+
+        setSocialLinks(
+          latest?.social_links || {
             facebook: "",
             youtube: "",
             tiktok: "",
             instagram: "",
             whatsapp: "",
-          });
-        }
+          }
+        );
       })
       .catch((err) => console.error(err));
   }, []);
@@ -77,19 +73,27 @@ export default function Settings() {
 
     try {
       const formData = new FormData();
-      formData.append("site_name", siteName);
-      formData.append("primary_color", primaryColor);
-      formData.append("accent_color", accentColor);
+      formData.append("site_name", siteName || "");
+      formData.append("primary_color", primaryColor || "#4f46e5");
+      formData.append("accent_color", accentColor || "#22c55e");
       if (logo) formData.append("logo", logo);
+
+      formData.append("hero_title", heroTitle || "");
+      formData.append("hero_description", heroDescription || "");
+      if (heroImage) formData.append("hero_image", heroImage);
+
       formData.append("social_links", JSON.stringify(socialLinks));
 
       const res = await axios.post(`${API}/settings`, formData);
 
       // تحديث الفورم بالبيانات الجديدة
-      setSiteName(res.data.site_name);
-      setPrimaryColor(res.data.primary_color);
-      setAccentColor(res.data.accent_color);
-      setPreview(res.data.logo);
+      setSiteName(res.data.site_name || "");
+      setPrimaryColor(res.data.primary_color || "#4f46e5");
+      setAccentColor(res.data.accent_color || "#22c55e");
+      setLogoPreview(res.data.logo || null);
+      setHeroTitle(res.data.hero_title || "");
+      setHeroDescription(res.data.hero_description || "");
+      setHeroPreview(res.data.hero_image || null);
       setSocialLinks(res.data.social_links || socialLinks);
 
       setMessage({ type: "success", text: "تم حفظ الإعدادات ✅" });
@@ -111,7 +115,6 @@ export default function Settings() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 py-6">
-      {/* رسالة نجاح / خطأ */}
       {message && (
         <div
           className={`p-3 rounded ${
@@ -128,7 +131,7 @@ export default function Settings() {
       <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border">
         <h2 className="font-bold mb-4">الإعدادات العامة</h2>
         <input
-          value={siteName}
+          value={siteName || ""}
           onChange={(e) => setSiteName(e.target.value)}
           className="w-full h-11 rounded-xl border px-4"
           placeholder="اسم الموقع"
@@ -161,14 +164,41 @@ export default function Settings() {
       {/* Logo */}
       <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border">
         <h2 className="font-bold mb-4">لوجو الموقع</h2>
-        {preview && <img src={preview} className="h-20 mb-4 rounded" />}
+        {logoPreview && <img src={logoPreview} className="h-20 mb-4 rounded" />}
         <input
           type="file"
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (!file) return;
             setLogo(file);
-            setPreview(URL.createObjectURL(file));
+            setLogoPreview(URL.createObjectURL(file));
+          }}
+        />
+      </div>
+
+      {/* Hero Section */}
+      <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border">
+        <h2 className="font-bold mb-4">Hero Section</h2>
+        <input
+          value={heroTitle || ""}
+          onChange={(e) => setHeroTitle(e.target.value)}
+          className="w-full h-11 rounded-xl border px-4 mb-3"
+          placeholder="عنوان الـ Hero"
+        />
+        <textarea
+          value={heroDescription || ""}
+          onChange={(e) => setHeroDescription(e.target.value)}
+          className="w-full p-3 rounded-xl mb-3"
+          placeholder="وصف الـ Hero"
+        />
+        {heroPreview && <img src={heroPreview} className="h-32 mb-3 rounded" />}
+        <input
+          type="file"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            setHeroImage(file);
+            setHeroPreview(URL.createObjectURL(file));
           }}
         />
       </div>
@@ -185,7 +215,7 @@ export default function Settings() {
               <span>{icons[key]}</span>
               <input
                 type="text"
-                value={socialLinks[key]}
+                value={socialLinks[key] || ""}
                 onChange={(e) => handleSocialChange(key, e.target.value)}
                 placeholder={`رابط ${key}`}
                 className="w-full outline-none"
@@ -195,7 +225,6 @@ export default function Settings() {
         )}
       </div>
 
-      {/* حفظ */}
       <button
         onClick={handleSave}
         disabled={loading}
