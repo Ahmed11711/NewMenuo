@@ -123,7 +123,7 @@ export default function MainWebsitePage() {
               <img src={settings.logo} alt="Logo" className="w-12 h-12" />
             ) : (
               <span className="text-white font-bold text-xl">
-                {settings.site_name || "ركن العصائر والأراجيل"}
+                {settings.site_name || "ركن العصائر والأراج "}
               </span>
             )}
           </div>
