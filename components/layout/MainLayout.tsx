@@ -130,7 +130,7 @@ export default function MainWebsitePage() {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Hero ssssssssss */}
       <section className="relative h-[75vh] min-h-[500px] w-full overflow-hidden isolate">
         <img
           src="https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&q=80&w=1600"
