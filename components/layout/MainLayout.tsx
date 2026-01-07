@@ -267,7 +267,6 @@ export default function MainWebsitePage() {
         className="bg-gray-100 dark:bg-gray-900 mt-12 py-8"
         style={{ borderTop: "1px solid rgba(0,0,0,0.1)" }}
       >
-        {/* حقوق الملكية */}
         <div className="mt-6 text-center text-gray-600 dark:text-gray-400 text-sm">
           © {new Date().getFullYear()} {settings.site_name || defaultSiteName}.
           جميع الحقوق محفوظة.
