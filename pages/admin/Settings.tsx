@@ -114,7 +114,6 @@ export default function Settings() {
     }
   };
 
-  // الأيقونات بعد التعديل
   const icons = {
     location: <MdLocationOn size={20} color="#FF0000" />,
     snapchat: <FaSnapchatGhost size={20} color="#FFFC00" />,
