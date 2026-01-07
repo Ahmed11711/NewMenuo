@@ -27,7 +27,7 @@ const AdminLayout: React.FC = () => {
         <div className="h-20 flex items-center px-8 border-b border-border-color dark:border-white/10">
           <Link to="/" className="flex items-center gap-3">
             <div className="size-10 text-primary bg-primary/10 rounded-xl flex items-center justify-center">
-              <span class="material-symbols-outlined !text-[24px]">
+              <span className="material-symbols-outlined !text-[24px]">
                 local_bar
               </span>
             </div>
@@ -87,7 +87,9 @@ const AdminLayout: React.FC = () => {
             to="/"
             className="flex items-center gap-3 px-4 py-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-xl text-sm font-bold transition-colors"
           >
-            <span class="material-symbols-outlined text-[20px]">logout</span>
+            <span className="material-symbols-outlined text-[20px]">
+              logout
+            </span>
             خروج
           </Link>
         </div>
@@ -100,7 +102,7 @@ const AdminLayout: React.FC = () => {
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="lg:hidden size-10 flex items-center justify-center rounded-xl bg-light-bg dark:bg-white/5 text-accent"
           >
-            <span class="material-symbols-outlined">menu</span>
+            <span className="material-symbols-outlined">menu</span>
           </button>
 
           <div className="flex-1 max-w-md hidden md:block">
@@ -117,7 +119,7 @@ const AdminLayout: React.FC = () => {
 
           <div className="flex items-center gap-4">
             <button className="relative size-10 flex items-center justify-center rounded-xl hover:bg-light-bg dark:hover:bg-white/5 text-accent">
-              <span class="material-symbols-outlined">notifications</span>
+              <span className="material-symbols-outlined">notifications</span>
               <span className="absolute top-2 left-3 size-2 bg-red-500 rounded-full border-2 border-white dark:border-dark-card"></span>
             </button>
           </div>

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import {
-  FaFacebookF,
-  FaYoutube,
   FaTiktok,
   FaInstagram,
   FaWhatsapp,
+  FaSnapchatGhost,
 } from "react-icons/fa";
+import { MdLocationOn } from "react-icons/md";
 
 const API = "https://menuo.zayamrock.com/api";
 
@@ -23,8 +23,8 @@ export default function Settings() {
   const [heroPreview, setHeroPreview] = useState(null);
 
   const [socialLinks, setSocialLinks] = useState({
-    facebook: "",
-    youtube: "",
+    location: "",
+    snapchat: "",
     tiktok: "",
     instagram: "",
     whatsapp: "",
@@ -38,12 +38,11 @@ export default function Settings() {
     axios
       .get(`${API}/settings`)
       .then((res) => {
-        const latest = res.data; // دلوقتي res.data هو آخر صف مباشر
+        const latest = res.data;
 
         setSiteName(latest?.site_name || "");
         setPrimaryColor(latest?.primary_color || "#4f46e5");
         setAccentColor(latest?.accent_color || "#22c55e");
-
         setLogoPreview(latest?.logo || null);
 
         setHeroTitle(latest?.hero_title || "");
@@ -52,8 +51,8 @@ export default function Settings() {
 
         setSocialLinks(
           latest?.social_links || {
-            facebook: "",
-            youtube: "",
+            location: "",
+            snapchat: "",
             tiktok: "",
             instagram: "",
             whatsapp: "",
@@ -76,12 +75,22 @@ export default function Settings() {
       formData.append("site_name", siteName || "");
       formData.append("primary_color", primaryColor || "#4f46e5");
       formData.append("accent_color", accentColor || "#22c55e");
-      if (logo) formData.append("logo", logo);
+
+      // حل مشكلة الصور: إذا لم يتم تغييرها نرسل الصورة القديمة
+      if (logo) {
+        formData.append("logo", logo);
+      } else if (logoPreview) {
+        formData.append("logo_url", logoPreview); // لو السيرفر يقبل URL
+      }
+
+      if (heroImage) {
+        formData.append("hero_image", heroImage);
+      } else if (heroPreview) {
+        formData.append("hero_image_url", heroPreview); // لو السيرفر يقبل URL
+      }
 
       formData.append("hero_title", heroTitle || "");
       formData.append("hero_description", heroDescription || "");
-      if (heroImage) formData.append("hero_image", heroImage);
-
       formData.append("social_links", JSON.stringify(socialLinks));
 
       const res = await axios.post(`${API}/settings`, formData);
@@ -90,10 +99,10 @@ export default function Settings() {
       setSiteName(res.data.site_name || "");
       setPrimaryColor(res.data.primary_color || "#4f46e5");
       setAccentColor(res.data.accent_color || "#22c55e");
-      setLogoPreview(res.data.logo || null);
+      setLogoPreview(res.data.logo || logoPreview);
       setHeroTitle(res.data.hero_title || "");
       setHeroDescription(res.data.hero_description || "");
-      setHeroPreview(res.data.hero_image || null);
+      setHeroPreview(res.data.hero_image || heroPreview);
       setSocialLinks(res.data.social_links || socialLinks);
 
       setMessage({ type: "success", text: "تم حفظ الإعدادات ✅" });
@@ -105,9 +114,10 @@ export default function Settings() {
     }
   };
 
+  // الأيقونات بعد التعديل
   const icons = {
-    facebook: <FaFacebookF size={20} color="#1877F2" />,
-    youtube: <FaYoutube size={20} color="#FF0000" />,
+    location: <MdLocationOn size={20} color="#FF0000" />,
+    snapchat: <FaSnapchatGhost size={20} color="#FFFC00" />,
     tiktok: <FaTiktok size={20} color="#000000" />,
     instagram: <FaInstagram size={20} color="#E1306C" />,
     whatsapp: <FaWhatsapp size={20} color="#25D366" />,
@@ -206,7 +216,7 @@ export default function Settings() {
       {/* Social Links */}
       <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border">
         <h2 className="font-bold mb-4">روابط السوشيال ميديا</h2>
-        {["facebook", "youtube", "tiktok", "instagram", "whatsapp"].map(
+        {["location", "snapchat", "tiktok", "instagram", "whatsapp"].map(
           (key) => (
             <div
               key={key}
