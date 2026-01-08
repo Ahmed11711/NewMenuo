@@ -105,11 +105,11 @@ export default function MainWebsitePage() {
 
   const socialIcons = {
     location: <MdLocationOn size={20} />,
-    snapchat: <FaSnapchatGhost size={20} />,
+    // snapchat: <FaSnapchatGhost size={20} />,
     tiktok: <FaTiktok size={20} />,
     instagram: <FaInstagram size={20} />,
     whatsapp: <FaWhatsapp size={20} />,
-    facebook: <FaFacebookF size={20} />,
+    // facebook: <FaFacebookF size={20} />,
   };
 
   const getColorClass = (key: string) => {
