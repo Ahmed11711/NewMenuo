@@ -5,6 +5,7 @@ import {
   FaInstagram,
   FaWhatsapp,
   FaSnapchatGhost,
+  FaFacebookF,
 } from "react-icons/fa";
 import { MdLocationOn } from "react-icons/md";
 
@@ -13,12 +14,15 @@ const API = "https://menuo.zayamrock.com/api";
 interface Category {
   id: number;
   name: string;
+  name_en?: string;
 }
 
 interface Product {
   id: number;
   name: string;
+  name_en?: string;
   description: string;
+  description_en?: string;
   price: number;
   image: string;
   calories?: number;
@@ -30,6 +34,7 @@ export default function MainWebsitePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedCat, setSelectedCat] = useState<number | null>(null);
+  const [lang, setLang] = useState<"ar" | "en">("ar"); // اللغة الحالية
 
   const defaultHeroImage =
     "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&q=80&w=1600";
@@ -42,27 +47,36 @@ export default function MainWebsitePage() {
         const data = Array.isArray(res.data) ? res.data[0] : res.data;
         setSettings({
           site_name: data?.site_name || defaultSiteName,
+          site_name_en: data?.site_name_en || "Juices & Hookahs Corner",
           logo: data?.logo || "",
           primary_color: data?.primary_color || "#0ea5e9",
           accent_color: data?.accent_color || "#f97316",
           social_links: data?.social_links || {},
           hero_title: data?.hero_title || defaultSiteName,
+          hero_title_en: data?.hero_title_en || "Juices & Hookahs Corner",
           hero_description:
             data?.hero_description ||
             "استمتع بأفضل المشروبات الطازجة، الكوكتيلات المميزة، والأراجيل الفاخرة",
+          hero_description_en:
+            data?.hero_description_en ||
+            "Enjoy the freshest drinks, unique cocktails, and premium hookahs",
           hero_image: data?.hero_image || defaultHeroImage,
         });
       })
       .catch(() =>
         setSettings({
           site_name: defaultSiteName,
+          site_name_en: "Juices & Hookahs Corner",
           logo: "",
           primary_color: "#0ea5e9",
           accent_color: "#f97316",
           social_links: {},
           hero_title: defaultSiteName,
+          hero_title_en: "Juices & Hookahs Corner",
           hero_description:
             "استمتع بأفضل المشروبات الطازجة، الكوكتيلات المميزة، والأراجيل الفاخرة",
+          hero_description_en:
+            "Enjoy the freshest drinks, unique cocktails, and premium hookahs",
           hero_image: defaultHeroImage,
         })
       );
@@ -95,6 +109,7 @@ export default function MainWebsitePage() {
     tiktok: <FaTiktok size={20} />,
     instagram: <FaInstagram size={20} />,
     whatsapp: <FaWhatsapp size={20} />,
+    facebook: <FaFacebookF size={20} />,
   };
 
   const getColorClass = (key: string) => {
@@ -107,6 +122,8 @@ export default function MainWebsitePage() {
         return "bg-pink-100 text-pink-500";
       case "whatsapp":
         return "bg-green-100 text-green-600";
+      case "facebook":
+        return "bg-blue-600 text-white";
       case "location":
         return "bg-blue-100 text-blue-600";
       default:
@@ -133,9 +150,17 @@ export default function MainWebsitePage() {
               />
             )}
             <span className="text-white font-bold text-lg sm:text-xl">
-              {settings.site_name || defaultSiteName}
+              {lang === "en" ? settings.site_name_en : settings.site_name}
             </span>
           </div>
+
+          {/* Language switch */}
+          <button
+            className="bg-white/20 text-white px-3 py-1 rounded-md font-semibold hover:bg-white/30 transition"
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+          >
+            {lang === "ar" ? "EN" : "ع"}
+          </button>
         </div>
       </header>
 
@@ -160,16 +185,18 @@ export default function MainWebsitePage() {
             </span>
           )}
           <h1 className="text-white text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black mb-3 sm:mb-4 md:mb-6 drop-shadow-2xl">
-            {settings.hero_title || defaultSiteName}
+            {lang === "en" ? settings.hero_title_en : settings.hero_title}
           </h1>
           <p className="text-white/85 text-sm sm:text-base md:text-lg max-w-xs sm:max-w-md md:max-w-2xl mb-4 sm:mb-6 md:mb-8">
-            {settings.hero_description}
+            {lang === "en"
+              ? settings.hero_description_en
+              : settings.hero_description}
           </p>
           <button
             className="h-10 sm:h-12 md:h-14 px-4 sm:px-6 md:px-10 font-bold rounded-2xl shadow-xl transition"
             style={{ backgroundColor: settings.accent_color, color: "#fff" }}
           >
-            تصفح القائمة
+            {lang === "en" ? "Browse Menu" : "تصفح القائمة"}
           </button>
         </div>
       </section>
@@ -177,8 +204,9 @@ export default function MainWebsitePage() {
       {/* Categories */}
       <main className="flex-grow max-w-7xl mx-auto p-4">
         <section className="mb-8">
-          <h2 className="text-2xl font-bold mb-4">قائمة الطعام</h2>
-          {/* الأقسام Grid محسّنة للهاتف */}
+          <h2 className="text-2xl font-bold mb-4">
+            {lang === "en" ? "Menu" : "قائمة الطعام"}
+          </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             {categories.map((c) => (
               <button
@@ -190,39 +218,38 @@ export default function MainWebsitePage() {
                 }`}
                 onClick={() => fetchProducts(c.id)}
               >
-                {c.name}
+                {lang === "en" ? c.name_en || c.name : c.name}
               </button>
             ))}
           </div>
 
-          {/* المنتجات Grid محسّنة */}
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {products.map((p) => (
               <div
                 key={p.id}
                 className="group bg-white dark:bg-dark-card rounded-xl border border-border-color dark:border-white/10 shadow-md hover:shadow-xl transition-all overflow-hidden flex flex-col"
               >
-                {/* صورة المنتج */}
                 <div className="relative w-full aspect-[4/3] sm:aspect-[3/2] md:aspect-[4/3] overflow-hidden">
                   <img
                     src={p.image}
-                    alt={p.name}
+                    alt={lang === "en" ? p.name_en || p.name : p.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
 
-                {/* معلومات المنتج */}
                 <div className="p-3 sm:p-4 md:p-5 flex flex-col flex-grow">
                   <div className="flex justify-between items-start mb-1">
                     <h3 className="text-sm sm:text-base md:text-lg font-semibold group-hover:text-primary transition-colors">
-                      {p.name}
+                      {lang === "en" ? p.name_en || p.name : p.name}
                     </h3>
                     <span className="text-primary font-bold text-sm sm:text-base md:text-lg">
                       {p.price} ريال
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-accent dark:text-gray-400 line-clamp-2 mb-2">
-                    {p.description}
+                    {lang === "en"
+                      ? p.description_en || p.description
+                      : p.description}
                   </p>
                   {p.calories && (
                     <span className="text-xs sm:text-sm font-medium text-secondary">
@@ -240,7 +267,9 @@ export default function MainWebsitePage() {
       <section className="py-12 mt-12">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-center md:justify-between gap-6">
           <h4 className="text-2xl font-extrabold text-center md:text-left mb-6 md:mb-0">
-            تابعنا على وسائل التواصل الاجتماعي
+            {lang === "en"
+              ? "Follow us on social media"
+              : "تابعنا على وسائل التواصل الاجتماعي"}
           </h4>
           <div className="flex flex-wrap items-center gap-4 justify-center md:justify-end">
             {Object.entries(settings.social_links || {}).map(([key, link]) =>
@@ -268,8 +297,9 @@ export default function MainWebsitePage() {
         style={{ borderTop: "1px solid rgba(0,0,0,0.1)" }}
       >
         <div className="mt-6 text-center text-gray-600 dark:text-gray-400 text-sm">
-          © {new Date().getFullYear()} {settings.site_name || defaultSiteName}.
-          جميع الحقوق محفوظة.
+          © {new Date().getFullYear()}{" "}
+          {lang === "en" ? settings.site_name_en : settings.site_name}.{" "}
+          {lang === "en" ? "All rights reserved." : "جميع الحقوق محفوظة."}
         </div>
       </footer>
     </div>

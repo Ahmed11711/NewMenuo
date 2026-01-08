@@ -11,17 +11,27 @@ import { MdLocationOn } from "react-icons/md";
 const API = "https://menuo.zayamrock.com/api";
 
 export default function Settings() {
-  const [siteName, setSiteName] = useState("");
+  // نصوص بالعربي والانجليزي
+  const [siteNameAr, setSiteNameAr] = useState("");
+  const [siteNameEn, setSiteNameEn] = useState("");
+
+  const [heroTitleAr, setHeroTitleAr] = useState("");
+  const [heroTitleEn, setHeroTitleEn] = useState("");
+
+  const [heroDescriptionAr, setHeroDescriptionAr] = useState("");
+  const [heroDescriptionEn, setHeroDescriptionEn] = useState("");
+
+  // الألوان واللوجو
   const [primaryColor, setPrimaryColor] = useState("#4f46e5");
   const [accentColor, setAccentColor] = useState("#22c55e");
   const [logo, setLogo] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
 
-  const [heroTitle, setHeroTitle] = useState("");
-  const [heroDescription, setHeroDescription] = useState("");
+  // Hero Image
   const [heroImage, setHeroImage] = useState(null);
   const [heroPreview, setHeroPreview] = useState(null);
 
+  // روابط السوشيال
   const [socialLinks, setSocialLinks] = useState({
     location: "",
     snapchat: "",
@@ -40,13 +50,18 @@ export default function Settings() {
       .then((res) => {
         const latest = res.data;
 
-        setSiteName(latest?.site_name || "");
+        setSiteNameAr(latest?.site_name || "");
+        setSiteNameEn(latest?.site_name_en || "");
+
+        setHeroTitleAr(latest?.hero_title || "");
+        setHeroTitleEn(latest?.hero_title_en || "");
+
+        setHeroDescriptionAr(latest?.hero_description || "");
+        setHeroDescriptionEn(latest?.hero_description_en || "");
+
         setPrimaryColor(latest?.primary_color || "#4f46e5");
         setAccentColor(latest?.accent_color || "#22c55e");
         setLogoPreview(latest?.logo || null);
-
-        setHeroTitle(latest?.hero_title || "");
-        setHeroDescription(latest?.hero_description || "");
         setHeroPreview(latest?.hero_image || null);
 
         setSocialLinks(
@@ -72,36 +87,50 @@ export default function Settings() {
 
     try {
       const formData = new FormData();
-      formData.append("site_name", siteName || "");
+
+      // نصوص بالعربي والانجليزي
+      formData.append("site_name", siteNameAr || "");
+      formData.append("site_name_en", siteNameEn || "");
+
+      formData.append("hero_title", heroTitleAr || "");
+      formData.append("hero_title_en", heroTitleEn || "");
+
+      formData.append("hero_description", heroDescriptionAr || "");
+      formData.append("hero_description_en", heroDescriptionEn || "");
+
+      // الألوان واللوجو
       formData.append("primary_color", primaryColor || "#4f46e5");
       formData.append("accent_color", accentColor || "#22c55e");
 
-      // حل مشكلة الصور: إذا لم يتم تغييرها نرسل الصورة القديمة
       if (logo) {
         formData.append("logo", logo);
       } else if (logoPreview) {
-        formData.append("logo_url", logoPreview); // لو السيرفر يقبل URL
+        formData.append("logo_url", logoPreview);
       }
 
       if (heroImage) {
         formData.append("hero_image", heroImage);
       } else if (heroPreview) {
-        formData.append("hero_image_url", heroPreview); // لو السيرفر يقبل URL
+        formData.append("hero_image_url", heroPreview);
       }
 
-      formData.append("hero_title", heroTitle || "");
-      formData.append("hero_description", heroDescription || "");
       formData.append("social_links", JSON.stringify(socialLinks));
 
       const res = await axios.post(`${API}/settings`, formData);
 
       // تحديث الفورم بالبيانات الجديدة
-      setSiteName(res.data.site_name || "");
+      setSiteNameAr(res.data.site_name || "");
+      setSiteNameEn(res.data.site_name_en || "");
+
+      setHeroTitleAr(res.data.hero_title || "");
+      setHeroTitleEn(res.data.hero_title_en || "");
+
+      setHeroDescriptionAr(res.data.hero_description || "");
+      setHeroDescriptionEn(res.data.hero_description_en || "");
+
       setPrimaryColor(res.data.primary_color || "#4f46e5");
       setAccentColor(res.data.accent_color || "#22c55e");
       setLogoPreview(res.data.logo || logoPreview);
-      setHeroTitle(res.data.hero_title || "");
-      setHeroDescription(res.data.hero_description || "");
       setHeroPreview(res.data.hero_image || heroPreview);
       setSocialLinks(res.data.social_links || socialLinks);
 
@@ -136,14 +165,20 @@ export default function Settings() {
         </div>
       )}
 
-      {/* General */}
-      <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border">
-        <h2 className="font-bold mb-4">الإعدادات العامة</h2>
+      {/* Site Name */}
+      <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border space-y-3">
+        <h2 className="font-bold mb-2">اسم الموقع</h2>
         <input
-          value={siteName || ""}
-          onChange={(e) => setSiteName(e.target.value)}
+          value={siteNameAr}
+          onChange={(e) => setSiteNameAr(e.target.value)}
           className="w-full h-11 rounded-xl border px-4"
-          placeholder="اسم الموقع"
+          placeholder="اسم الموقع بالعربي"
+        />
+        <input
+          value={siteNameEn}
+          onChange={(e) => setSiteNameEn(e.target.value)}
+          className="w-full h-11 rounded-xl border px-4"
+          placeholder="Site Name in English"
         />
       </div>
 
@@ -186,19 +221,31 @@ export default function Settings() {
       </div>
 
       {/* Hero Section */}
-      <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border">
-        <h2 className="font-bold mb-4">Hero Section</h2>
+      <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border space-y-3">
+        <h2 className="font-bold mb-2">Hero Section</h2>
         <input
-          value={heroTitle || ""}
-          onChange={(e) => setHeroTitle(e.target.value)}
-          className="w-full h-11 rounded-xl border px-4 mb-3"
-          placeholder="عنوان الـ Hero"
+          value={heroTitleAr}
+          onChange={(e) => setHeroTitleAr(e.target.value)}
+          className="w-full h-11 rounded-xl border px-4"
+          placeholder="عنوان الـ Hero بالعربي"
+        />
+        <input
+          value={heroTitleEn}
+          onChange={(e) => setHeroTitleEn(e.target.value)}
+          className="w-full h-11 rounded-xl border px-4"
+          placeholder="Hero Title in English"
         />
         <textarea
-          value={heroDescription || ""}
-          onChange={(e) => setHeroDescription(e.target.value)}
-          className="w-full p-3 rounded-xl mb-3"
-          placeholder="وصف الـ Hero"
+          value={heroDescriptionAr}
+          onChange={(e) => setHeroDescriptionAr(e.target.value)}
+          className="w-full p-3 rounded-xl"
+          placeholder="وصف الـ Hero بالعربي"
+        />
+        <textarea
+          value={heroDescriptionEn}
+          onChange={(e) => setHeroDescriptionEn(e.target.value)}
+          className="w-full p-3 rounded-xl"
+          placeholder="Hero Description in English"
         />
         {heroPreview && <img src={heroPreview} className="h-32 mb-3 rounded" />}
         <input

@@ -4,21 +4,30 @@ import axios from "axios";
 const API = "https://menuo.zayamrock.com/api";
 
 export default function MenuManagement() {
+  /* ================= States ================= */
+
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [selectedCat, setSelectedCat] = useState(null);
-
-  const [catName, setCatName] = useState("");
   const [editCatId, setEditCatId] = useState(null);
+
+  const [catForm, setCatForm] = useState({
+    name: "", // عربي
+    name_en: "", // English
+  });
 
   const [form, setForm] = useState({
     id: null,
-    name: "",
+    name: "", // عربي
+    name_en: "", // English
     price: "",
     calories: "",
-    description: "",
+    description: "", // عربي
+    description_en: "", // English
     image: null,
   });
+
+  /* ================= Init ================= */
 
   useEffect(() => {
     fetchCategories();
@@ -29,6 +38,7 @@ export default function MenuManagement() {
   const fetchCategories = async () => {
     const res = await axios.get(`${API}/categories`);
     setCategories(res.data);
+
     if (res.data.length) {
       setSelectedCat(res.data[0].id);
       fetchProducts(res.data[0].id);
@@ -36,16 +46,15 @@ export default function MenuManagement() {
   };
 
   const addCategory = async () => {
-    if (!catName.trim()) return;
-    await axios.post(`${API}/categories`, { name: catName });
-    setCatName("");
+    if (!catForm.name || !catForm.name_en) return;
+    await axios.post(`${API}/categories`, catForm);
+    resetCategoryForm();
     fetchCategories();
   };
 
   const updateCategory = async (id) => {
-    await axios.put(`${API}/categories/${id}`, { name: catName });
-    setEditCatId(null);
-    setCatName("");
+    await axios.put(`${API}/categories/${id}`, catForm);
+    resetCategoryForm();
     fetchCategories();
   };
 
@@ -53,6 +62,11 @@ export default function MenuManagement() {
     if (!confirm("حذف القسم؟")) return;
     await axios.delete(`${API}/categories/${id}`);
     fetchCategories();
+  };
+
+  const resetCategoryForm = () => {
+    setEditCatId(null);
+    setCatForm({ name: "", name_en: "" });
   };
 
   /* ================= Products ================= */
@@ -65,11 +79,15 @@ export default function MenuManagement() {
 
   const submitProduct = async () => {
     const fd = new FormData();
+
     fd.append("name", form.name);
+    fd.append("name_en", form.name_en);
+    fd.append("description", form.description);
+    fd.append("description_en", form.description_en);
     fd.append("price", form.price);
     fd.append("calories", form.calories);
-    fd.append("description", form.description);
     fd.append("category_id", selectedCat);
+
     if (form.image) fd.append("image", form.image);
 
     if (form.id) {
@@ -86,9 +104,11 @@ export default function MenuManagement() {
     setForm({
       id: p.id,
       name: p.name,
+      name_en: p.name_en,
       price: p.price,
       calories: p.calories,
       description: p.description,
+      description_en: p.description_en,
       image: null,
     });
   };
@@ -103,9 +123,11 @@ export default function MenuManagement() {
     setForm({
       id: null,
       name: "",
+      name_en: "",
       price: "",
       calories: "",
       description: "",
+      description_en: "",
       image: null,
     });
   };
@@ -114,21 +136,27 @@ export default function MenuManagement() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">إدارة القائمة</h1>
-        <p className="text-sm text-accent">CRUD كامل للأقسام والمنتجات</p>
-      </div>
+      <h1 className="text-2xl font-bold">إدارة القائمة (AR / EN)</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* ===== Categories ===== */}
-        <div className="bg-white dark:bg-dark-card p-6 rounded-2xl border">
+        {/* ================= Categories ================= */}
+        <div className="bg-white p-6 rounded-2xl border">
           <h2 className="font-bold mb-4">📁 الأقسام</h2>
 
           <input
             className="w-full h-10 px-4 rounded-xl mb-2"
-            placeholder="اسم القسم"
-            value={catName}
-            onChange={(e) => setCatName(e.target.value)}
+            placeholder="اسم القسم (عربي)"
+            value={catForm.name}
+            onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
+          />
+
+          <input
+            className="w-full h-10 px-4 rounded-xl mb-2"
+            placeholder="Category Name (English)"
+            value={catForm.name_en}
+            onChange={(e) =>
+              setCatForm({ ...catForm, name_en: e.target.value })
+            }
           />
 
           {editCatId ? (
@@ -151,20 +179,23 @@ export default function MenuManagement() {
             {categories.map((c) => (
               <div
                 key={c.id}
-                className={`flex justify-between items-center px-4 py-2 rounded-xl cursor-pointer
-                  ${
-                    selectedCat === c.id ? "bg-primary/10" : "hover:bg-light-bg"
-                  }
-                `}
                 onClick={() => fetchProducts(c.id)}
+                className={`flex justify-between items-center px-4 py-2 rounded-xl cursor-pointer ${
+                  selectedCat === c.id ? "bg-primary/10" : "hover:bg-gray-100"
+                }`}
               >
-                <span>{c.name}</span>
-                <div className="flex gap-2 text-xs">
+                <span>
+                  {c.name} / {c.name_en}
+                </span>
+                <div className="flex gap-2">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       setEditCatId(c.id);
-                      setCatName(c.name);
+                      setCatForm({
+                        name: c.name,
+                        name_en: c.name_en,
+                      });
                     }}
                   >
                     ✏️
@@ -183,17 +214,27 @@ export default function MenuManagement() {
           </div>
         </div>
 
-        {/* ===== Products ===== */}
-        <div className="lg:col-span-2 bg-white dark:bg-dark-card p-6 rounded-2xl border">
+        {/* ================= Products ================= */}
+        <div className="lg:col-span-2 bg-white p-6 rounded-2xl border">
           <h2 className="font-bold mb-4">🍹 المنتجات</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
             <input
-              placeholder="اسم المنتج"
+              placeholder="اسم المنتج (عربي)"
               className="h-10 px-4 rounded-xl"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
+
+            <input
+              placeholder="Product Name (English)"
+              className="h-10 px-4 rounded-xl"
+              value={form.name_en}
+              onChange={(e) => setForm({ ...form, name_en: e.target.value })}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 mb-3">
             <input
               type="number"
               placeholder="السعر"
@@ -201,6 +242,7 @@ export default function MenuManagement() {
               value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
             />
+
             <input
               type="number"
               placeholder="السعرات الحرارية"
@@ -211,16 +253,25 @@ export default function MenuManagement() {
           </div>
 
           <textarea
-            placeholder="الوصف"
+            placeholder="الوصف (عربي)"
             className="w-full p-3 rounded-xl mb-3"
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
 
+          <textarea
+            placeholder="Description (English)"
+            className="w-full p-3 rounded-xl mb-3"
+            value={form.description_en}
+            onChange={(e) =>
+              setForm({ ...form, description_en: e.target.value })
+            }
+          />
+
           <input
             type="file"
-            onChange={(e) => setForm({ ...form, image: e.target.files[0] })}
             className="mb-3"
+            onChange={(e) => setForm({ ...form, image: e.target.files[0] })}
           />
 
           <button
@@ -230,24 +281,24 @@ export default function MenuManagement() {
             {form.id ? "تعديل المنتج" : "إضافة المنتج"}
           </button>
 
-          {/* Products List */}
           <div className="mt-6 space-y-3">
             {products.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center gap-4 p-3 rounded-xl hover:bg-light-bg"
+                className="flex items-center gap-4 p-3 rounded-xl hover:bg-gray-100"
               >
                 <img
                   src={p.image}
                   className="w-12 h-12 rounded-xl object-cover"
                 />
                 <div className="flex-1">
-                  <div className="font-bold text-sm">{p.name}</div>
-                  <div className="text-xs text-accent">
+                  <div className="font-bold text-sm">
+                    {p.name} / {p.name_en}
+                  </div>
+                  <div className="text-xs text-gray-500">
                     {p.price} جنيه • {p.calories} كالوري
                   </div>
                 </div>
-
                 <button onClick={() => editProduct(p)}>✏️</button>
                 <button onClick={() => deleteProduct(p.id)}>🗑️</button>
               </div>
